@@ -68,13 +68,16 @@ flutter:
   generate: true
 
   assets:
-    - assets/images/bg-autumn-1.png
-
+    - assets/fonts/nunito.txt
+    - assets/fonts/notosansjp.txt
+    - assets/fonts/notosanskr.txt
   fonts:
-    - family: main-font
+    - family: Nunito
       fonts:
-        - asset: assets/fonts/round-light.ttf
-        - asset: assets/fonts/round-medium.ttf
-
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package
+        - asset: assets/fonts/nunito.ttf
+    - family: NotoSansJP
+      fonts:
+        - asset: assets/fonts/notosansjp.ttf
+    - family: NotoSansKR
+      fonts:
+        - asset: assets/fonts/notosanskr.ttf

@@ -1,197 +1,345 @@
+import 'package:flutter/rendering.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:very_berries/helpers/storage_helper.dart';
 import 'package:very_berries/main.dart';
-import 'package:very_berries/models/todo_item.dart';
+import 'package:very_berries/bunch.dart';
+
+void resize(WidgetTester tester, Size size) {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = size;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
 
 void main() {
-  group('goal reset logic', () {
-    test('shows only the current day goals for the requested date', () async {
-      final may27 = DateTime(2026, 5, 27, 21);
-      final may28 = DateTime(2026, 5, 28, 9);
-      final may27Key = StorageHelper.todayKey(may27);
-      final may28Key = StorageHelper.todayKey(may28);
-
-      final repository = InMemoryGoalRepository(
-        dailyGoalsByDate: {
-          may27Key: [
-            TodoItem(
-              id: 'day-27',
-              text: 'May 27 goal',
-              isDone: false,
-              date: may27Key,
-              createdAt: may27,
-            ),
-          ],
-          may28Key: [
-            TodoItem(
-              id: 'day-28',
-              text: 'May 28 goal',
-              isDone: false,
-              date: may28Key,
-              createdAt: may28,
-            ),
-          ],
-        },
-      );
-
-      final may27Snapshot = await repository.loadVisibleGoals(now: may27);
-      final may28Snapshot = await repository.loadVisibleGoals(now: may28);
-
-      expect(may27Snapshot.dailyGoals.map((goal) => goal.text), ['May 27 goal']);
-      expect(may28Snapshot.dailyGoals.map((goal) => goal.text), ['May 28 goal']);
+  final date = DateTime(2026, 12, 31);
+  final next = DateTime(2027);
+  setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+  test('legacy records, undo, move, delete, reorder and reload', () async {
+    FlutterSecureStorage.setMockInitialValues({
+      'dailyGoalsByDate':
+          '{"2026-12-31":[{"text":"old","isCompleted":true,"periodKey":"2026-12-31"}]}',
     });
-
-    test('shows only the current month goals for the requested month', () async {
-      final may = DateTime(2026, 5, 31, 21);
-      final june = DateTime(2026, 6, 1, 9);
-      final mayKey = StorageHelper.currentMonthKey(may);
-      final juneKey = StorageHelper.currentMonthKey(june);
-
-      final repository = InMemoryGoalRepository(
-        monthlyGoalsByMonth: {
-          mayKey: [
-            TodoItem(
-              id: 'may-goal',
-              text: 'May goal',
-              isDone: false,
-              date: mayKey,
-              createdAt: may,
-            ),
-          ],
-          juneKey: [
-            TodoItem(
-              id: 'june-goal',
-              text: 'June goal',
-              isDone: false,
-              date: juneKey,
-              createdAt: june,
-            ),
-          ],
-        },
-      );
-
-      final maySnapshot = await repository.loadVisibleGoals(now: may);
-      final juneSnapshot = await repository.loadVisibleGoals(now: june);
-
-      expect(maySnapshot.monthlyGoals.map((goal) => goal.text), ['May goal']);
-      expect(juneSnapshot.monthlyGoals.map((goal) => goal.text), ['June goal']);
+    final p = Plans();
+    await p.load();
+    final old = p.items(Bucket.daily, date).single;
+    expect(p.completed(date), 1);
+    old.isDone = false;
+    expect(p.completed(date), 0);
+    old.isDone = true;
+    old.isDone = true;
+    expect(p.completed(date), 1);
+    old.text = 'changed';
+    p.move(old, next);
+    expect(p.completed(date), 0);
+    expect(p.completed(next), 1);
+    p.add(Bucket.monthly, date, 'goal');
+    p.add(Bucket.intentions, date, 'one');
+    p.add(Bucket.intentions, next, 'two');
+    final list = p.items(Bucket.intentions, date);
+    list.insert(0, list.removeLast());
+    await Future.wait(Bucket.values.map(p.save));
+    final q = Plans();
+    await q.load();
+    expect(q.items(Bucket.monthly, next), isEmpty);
+    expect(q.items(Bucket.monthly, date).single.text, 'goal');
+    expect(q.items(Bucket.intentions, next).first.text, 'two');
+    final moved = q.items(Bucket.daily, next).single;
+    expect(moved.text, 'changed');
+    q.delete(Bucket.daily, moved);
+    expect(q.completed(next), 0);
+    await q.save(Bucket.daily);
+    await p.load();
+    expect(p.items(Bucket.daily, next), isEmpty);
+  });
+  test('unreadable data stops loading', () async {
+    FlutterSecureStorage.setMockInitialValues({'dailyGoalsByDate': 'bad'});
+    await expectLater(Plans().load(), throwsFormatException);
+  });
+  for (final entry
+      in {'en': 'Today', 'ja': '今日', 'ko': '오늘', 'fr': 'Today'}.entries) {
+    testWidgets('language and resize ${entry.key}', (t) async {
+      t.platformDispatcher.localesTestValue = [Locale(entry.key)];
+      addTearDown(t.platformDispatcher.clearLocalesTestValue);
+      for (final w in [375, 768, 1100]) {
+        resize(t, Size(w.toDouble(), 850));
+        await t.pumpWidget(const MyApp());
+        await t.pumpAndSettle();
+        expect(find.text(entry.value), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
     });
+  }
+  testWidgets('complete, undo, rollover and historical day', (t) async {
+    var now = date;
+    await t.pumpWidget(MyApp(clock: () => now));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Walk');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    for (final n in [1, 0, 1]) {
+      await t.tap(find.byType(Checkbox));
+      await t.pump();
+      expect(t.widget<Bunch>(find.byType(Bunch)).count, n);
+      expect(find.text('You did it!'), n == 1 ? findsOneWidget : findsNothing);
+      await t.pumpAndSettle();
+    }
+    now = next;
+    await t.pump(const Duration(seconds: 16));
+    await t.pumpAndSettle();
+    expect(find.text('Walk'), findsNothing);
+    await t.tap(find.text('31'));
+    await t.pumpAndSettle();
+    now = DateTime(2027, 1, 2);
+    await t.pump(const Duration(seconds: 16));
+    expect(find.text('Walk'), findsOneWidget);
+    await t.tap(find.text('Planner'));
+    await t.pumpAndSettle();
+    expect(find.text('Walk'), findsOneWidget);
+    await t.tap(find.byTooltip('Month view'));
+    await t.pumpAndSettle();
+    expect(find.byTooltip('Week view'), findsOneWidget);
+    await t.tap(find.text('Intentions'));
+    await t.pumpAndSettle();
+    expect(find.byType(Checkbox), findsNothing);
   });
 
-  group('localization', () {
-    testWidgets('defaults to English for unsupported locale', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        MyApp(
-          repository: InMemoryGoalRepository(),
-          locale: const Locale('fr'),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('Please enter your to-do!'), findsOneWidget);
-      expect(find.text('add today'), findsOneWidget);
-      expect(find.text('add this month'), findsOneWidget);
-    });
-
-    testWidgets('shows Japanese strings for Japanese locale', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        MyApp(
-          repository: InMemoryGoalRepository(),
-          locale: const Locale('ja'),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('やることを入力してください!'), findsOneWidget);
-      expect(find.text('今日に追加'), findsOneWidget);
-      expect(find.text('今月に追加'), findsOneWidget);
-    });
-
-    testWidgets('shows Korean strings for Korean locale', (
-      WidgetTester tester,
-    ) async {
-      await tester.pumpWidget(
-        MyApp(
-          repository: InMemoryGoalRepository(),
-          locale: const Locale('ko'),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.text('할 일을 입력해주세요!'), findsOneWidget);
-      expect(find.text('오늘에 추가'), findsOneWidget);
-      expect(find.text('이번 달에 추가'), findsOneWidget);
-    });
+  testWidgets('large bunch excludes monthly goals and intentions', (t) async {
+    final plans = Plans();
+    await plans.load();
+    for (int i = 0; i < 14; i++) {
+      plans.add(Bucket.daily, date, 'item $i');
+    }
+    for (final b in Bucket.values) {
+      if (b != Bucket.daily) plans.add(b, date, 'other');
+      for (final item in plans.items(b, date)) {
+        item.isDone = true;
+      }
+      await plans.save(b);
+    }
+    t.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await t.pumpWidget(MyApp(clock: () => date));
+    await t.pumpAndSettle();
+    expect(find.text('+2'), findsOneWidget);
+    expect(find.text('14 of 14 complete'), findsOneWidget);
+    expect(find.text('You did it!'), findsOneWidget);
+  });
+  testWidgets('goal and intention input survives restart', (t) async {
+    await t.pumpWidget(MyApp(clock: () => date));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Add a goal'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'Visit family');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Intentions'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Listen');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(MyApp(clock: () => date));
+    await t.pumpAndSettle();
+    expect(find.text('Visit family'), findsOneWidget);
+    await t.tap(find.text('Intentions'));
+    await t.pumpAndSettle();
+    expect(find.text('Listen'), findsOneWidget);
   });
 
-  testWidgets('main screen shows only current day and month goals', (
-    WidgetTester tester,
+  testWidgets('edit and move a completed task, then delete it', (t) async {
+    resize(t, const Size(1200, 880));
+
+    await t.pumpWidget(MyApp(clock: () => date));
+    await t.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    Future<void> menu(String label) async {
+      await tap(find.byIcon(Icons.more_horiz));
+      await tap(find.text(label));
+    }
+
+    await t.enterText(find.byType(TextField), 'Tea');
+    await tap(find.byTooltip('Add a to-do'));
+    await tap(find.byType(Checkbox));
+    await menu('Edit');
+    await t.enterText(find.byType(TextField).last, 'Tea with Pat');
+    await t.testTextInput.receiveAction(TextInputAction.done);
+    await t.pumpAndSettle();
+    await menu('Move to another day');
+    await tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('30')),
+    );
+    expect(find.text('Tea with Pat'), findsNothing);
+    expect(find.text('You did it!'), findsNothing);
+    await tap(find.text('30'));
+    expect(find.text('Tea with Pat'), findsOneWidget);
+    expect(find.text('You did it!'), findsOneWidget);
+    await menu('Delete');
+    await tap(find.widgetWithText(FilledButton, 'Delete'));
+    expect(find.text('Tea with Pat'), findsNothing);
+    expect(find.text('You did it!'), findsNothing);
+  });
+
+  testWidgets('grape pops, settles, celebrates and respects reduced motion', (
+    t,
   ) async {
-    final now = DateTime.now();
-    final todayKey = StorageHelper.todayKey(now);
-    final yesterdayKey = StorageHelper.todayKey(
-      now.subtract(const Duration(days: 1)),
-    );
-    final thisMonthKey = StorageHelper.currentMonthKey(now);
-    final lastMonthKey = StorageHelper.currentMonthKey(
-      DateTime(now.year, now.month - 1, 1),
-    );
+    const key = ValueKey('art');
+    Future<void> render(int n, {bool reduced = false, bool complete = false}) =>
+        t.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(disableAnimations: reduced),
+            child: Center(
+              child: RepaintBoundary(key: key, child: Bunch(n, complete)),
+            ),
+          ),
+        );
+    Future<List<int>> pixels() async {
+      final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(key));
+      return (await t.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = await image.toByteData();
+        image.dispose();
+        return bytes!.buffer.asUint8List();
+      }))!;
+    }
 
-    final repository = InMemoryGoalRepository(
-      dailyGoalsByDate: {
-        todayKey: [
-          TodoItem(
-            id: 'today-goal',
-            text: 'Today goal',
-            isDone: false,
-            date: todayKey,
-            createdAt: now,
-          ),
-        ],
-        yesterdayKey: [
-          TodoItem(
-            id: 'yesterday-goal',
-            text: 'Yesterday goal',
-            isDone: false,
-            date: yesterdayKey,
-            createdAt: now.subtract(const Duration(days: 1)),
-          ),
-        ],
-      },
-      monthlyGoalsByMonth: {
-        thisMonthKey: [
-          TodoItem(
-            id: 'this-month-goal',
-            text: 'This month goal',
-            isDone: false,
-            date: thisMonthKey,
-            createdAt: now,
-          ),
-        ],
-        lastMonthKey: [
-          TodoItem(
-            id: 'last-month-goal',
-            text: 'Last month goal',
-            isDone: false,
-            date: lastMonthKey,
-            createdAt: DateTime(now.year, now.month - 1, 1),
-          ),
-        ],
-      },
-    );
-
-    await tester.pumpWidget(MyApp(repository: repository));
-    await tester.pump();
-
-    expect(find.text('Today goal'), findsOneWidget);
-    expect(find.text('This month goal'), findsOneWidget);
-    expect(find.text('Yesterday goal'), findsNothing);
-    expect(find.text('Last month goal'), findsNothing);
+    await render(0);
+    await render(1);
+    final start = await pixels();
+    await t.pump(const Duration(milliseconds: 140));
+    final middle = await pixels();
+    await t.pump(const Duration(milliseconds: 180));
+    final end = await pixels();
+    expect(start, isNot(orderedEquals(middle)));
+    expect(middle, isNot(orderedEquals(end)));
+    await t.pump(const Duration(milliseconds: 420));
+    expect(await pixels(), orderedEquals(end));
+    await render(2, complete: true);
+    await t.pump(const Duration(milliseconds: 350));
+    final sparkling = await pixels();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(await pixels(), isNot(orderedEquals(sparkling)));
+    await render(3, complete: true, reduced: true);
+    final still = await pixels();
+    await t.pump(const Duration(milliseconds: 200));
+    expect(await pixels(), orderedEquals(still));
   });
+
+  testWidgets('draft and history survive locale, tab and layout changes', (
+    t,
+  ) async {
+    addTearDown(t.platformDispatcher.clearLocalesTestValue);
+
+    resize(t, const Size(320, 700));
+    await t.pumpWidget(MyApp(clock: () => date));
+    await t.pumpAndSettle();
+    await t.tap(find.text('30'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'Coffee');
+    await t.tap(find.text('Intentions'));
+    await t.pumpAndSettle();
+    expect(find.text('Coffee'), findsNothing);
+    await t.tap(find.text('Today'));
+    await t.pumpAndSettle();
+    resize(t, const Size(1024, 768));
+    t.platformDispatcher.localesTestValue = [const Locale('ja')];
+    await t.pumpAndSettle();
+    expect(find.text('今日'), findsOneWidget);
+    expect(find.text('Coffee'), findsOneWidget);
+    t.testTextInput.hide();
+    await t.tap(find.text('31'));
+    await t.pumpAndSettle();
+    expect(find.text('Coffee'), findsNothing);
+  });
+
+  testWidgets('large text stays usable across compact and desktop views', (
+    t,
+  ) async {
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final width in [320, 600, 1024]) {
+      resize(t, Size(width.toDouble(), 800));
+      await t.pumpWidget(MyApp(clock: () => date));
+      await t.pumpAndSettle();
+      for (final label in ['Planner', 'Intentions', 'Today']) {
+        await t.tap(find.text(label).last);
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull);
+      }
+    }
+  });
+
+  testWidgets(
+    'sidebar, tablet columns and keyboard focus survive live resizing',
+    (t) async {
+      resize(t, const Size(1180, 740));
+      await t.pumpWidget(MyApp(clock: () => date));
+      await t.pumpAndSettle();
+      final input = find.byType(TextField);
+      await t.enterText(input, 'Walk');
+      final edit = t.widget<EditableText>(find.byType(EditableText));
+      for (final w in [1024, 1023, 800, 600, 599, 390, 1180]) {
+        resize(t, Size(w.toDouble(), 760));
+        await t.pumpAndSettle();
+        expect(
+          find.byType(BottomNavigationBar),
+          w >= 1024 ? findsNothing : findsOneWidget,
+        );
+        expect(
+          t.widget<EditableText>(find.byType(EditableText)).focusNode,
+          same(edit.focusNode),
+        );
+        expect(edit.focusNode.hasFocus, isTrue);
+        expect(edit.controller.text, 'Walk');
+        if (w >= 600) {
+          expect(
+            t.getRect(find.byType(Bunch)).right,
+            lessThan(t.getRect(input).left),
+          );
+        } else {
+          expect(
+            t.getRect(find.byType(Bunch)).bottom,
+            lessThan(t.getRect(input).top),
+          );
+        }
+      }
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await t.pumpAndSettle();
+      expect(find.text('Walk'), findsOneWidget);
+      expect(edit.controller.text, isEmpty);
+      expect(edit.focusNode.hasFocus, isTrue);
+      resize(t, const Size(800, 230));
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    },
+  );
+  testWidgets(
+    'system language changes use the primary locale and preserve content',
+    (t) async {
+      addTearDown(t.platformDispatcher.clearLocalesTestValue);
+      await t.pumpWidget(MyApp(clock: () => date));
+      await t.pumpAndSettle();
+      await t.enterText(find.byType(TextField), '산책');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      for (final entry
+          in {'ja': '今日', 'ko': '오늘', 'en': 'Today', 'de': 'Today'}.entries) {
+        t.platformDispatcher.localesTestValue = [
+          Locale(entry.key, 'US'),
+          const Locale('ja'),
+        ];
+        await t.pumpAndSettle();
+        expect(find.text(entry.value), findsOneWidget);
+        expect(find.text('산책'), findsOneWidget);
+      }
+    },
+  );
 }

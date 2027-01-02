@@ -1,18 +1,18 @@
 {
-  "appTitle" : "Very berries",
-  "@appTitle" : {
+  "appTitle": "Very berries",
+  "@appTitle": {
     "description": "앱 제목"
   },
-  "month" : "{month}",
+  "month": "{month}",
   "@month": {
     "description": "월 이름 (예: 9월)",
-     "placeholders": {
+    "placeholders": {
       "month": {
         "type": "String"
       }
     }
   },
-  "monthDate" : "{month} {date}",
+  "monthDate": "{month} {date}",
   "@monthDate": {
     "description": "Formatted month and date name",
     "placeholders": {
@@ -24,28 +24,62 @@
       }
     }
   },
-  "noPlan" : "일정이 없습니다.",
-  "@noPlan" : {
+  "noPlan": "일정이 없습니다.",
+  "@noPlan": {
     "description": "When there is no to-do list"
   },
-   "enterTodo" : "할 일을 입력해주세요!",
-   "@enterTodo" : {
+  "enterTodo": "할 일을 입력해주세요!",
+  "@enterTodo": {
     "description": "Please input to-do"
   },
-  "addToday" : "오늘에 추가",
-   "@addToday" : {
+  "addToday": "오늘에 추가",
+  "@addToday": {
     "description": "add Today to-do list"
   },
-  "addMonth" : "이번 달에 추가",
-   "@addMonth" : {
+  "addMonth": "이번 달에 추가",
+  "@addMonth": {
     "description": "add this month to-do list"
   },
-  "dailyGoals" : "오늘의 목표🍓",
-   "@dailyGoals" : {
+  "dailyGoals": "오늘의 목표🍓",
+  "@dailyGoals": {
     "description": "daily to-do list"
   },
-  "monthlyGoals" : "이번 달의 목표🫐",
-   "@monthlyGoals" : {
+  "monthlyGoals": "이번 달의 목표🫐",
+  "@monthlyGoals": {
     "description": "monthly to-do list"
+  },
+  "today": "오늘",
+  "planner": "플래너",
+  "intentions": "다짐",
+  "tasks": "할 일",
+  "goals": "월간 목표",
+  "addTask": "할 일 추가",
+  "addGoal": "목표 추가",
+  "addIntent": "다짐 추가",
+  "edit": "수정",
+  "move": "다른 날짜로 이동",
+  "remove": "삭제",
+  "weekly": "주간 보기",
+  "monthly": "월간 보기",
+  "fresh": "새로운 하루의 시작.",
+  "win": "작은 성취 하나!",
+  "grow": "포도송이가 자라고 있어요.",
+  "done": "오늘도 해냈어요!",
+  "progress": "{total}개 중 {n}개 완료",
+  "failed": "일정을 불러오지 못했어요.",
+  "unsaved": "변경 사항을 저장하지 못했어요.",
+  "retry": "다시 시도",
+  "previous": "이전",
+  "following": "다음",
+  "reorder": "순서 변경",
+  "@progress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

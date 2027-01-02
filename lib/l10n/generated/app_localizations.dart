@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -153,6 +154,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Monthly Goals🫐'**
   String get monthlyGoals;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @planner.
+  ///
+  /// In en, this message translates to:
+  /// **'Planner'**
+  String get planner;
+
+  /// No description provided for @intentions.
+  ///
+  /// In en, this message translates to:
+  /// **'Intentions'**
+  String get intentions;
+
+  /// No description provided for @tasks.
+  ///
+  /// In en, this message translates to:
+  /// **'To-dos'**
+  String get tasks;
+
+  /// No description provided for @goals.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly goals'**
+  String get goals;
+
+  /// No description provided for @addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a to-do'**
+  String get addTask;
+
+  /// No description provided for @addGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a goal'**
+  String get addGoal;
+
+  /// No description provided for @addIntent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an intention'**
+  String get addIntent;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to another day'**
+  String get move;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get remove;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Week view'**
+  String get weekly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Month view'**
+  String get monthly;
+
+  /// No description provided for @fresh.
+  ///
+  /// In en, this message translates to:
+  /// **'A fresh little day.'**
+  String get fresh;
+
+  /// No description provided for @win.
+  ///
+  /// In en, this message translates to:
+  /// **'One little win!'**
+  String get win;
+
+  /// No description provided for @grow.
+  ///
+  /// In en, this message translates to:
+  /// **'Look at your berries grow!'**
+  String get grow;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'You did it!'**
+  String get done;
+
+  /// No description provided for @progress.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total} complete'**
+  String progress(int n, int total);
+
+  /// No description provided for @failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load your plans.'**
+  String get failed;
+
+  /// No description provided for @unsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes haven’t been saved.'**
+  String get unsaved;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @following.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get following;
+
+  /// No description provided for @reorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder'**
+  String get reorder;
 }
 
 class _AppLocalizationsDelegate

@@ -1,0 +1,9 @@
+No account or sign-in is required. The planner works offline.
+
+1. Open Today, type a to-do, and tap + or press Return.
+2. Tap its circle to grow one grape. Tap again to undo.
+3. Use the row menu to move a to-do to another date.
+4. Open Planner and switch between the weekly and monthly calendars.
+5. Open Intentions to add and reorder personal commitments.
+
+Monthly goals and intentions do not add grapes. Plans are stored locally. The app follows the device language for English, Japanese, and Korean, with English as the fallback.

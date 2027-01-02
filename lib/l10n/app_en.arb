@@ -1,18 +1,18 @@
 {
-  "appTitle" : "Very berries",
-  "@appTitle" : {
+  "appTitle": "Very berries",
+  "@appTitle": {
     "description": "Application title"
   },
-  "month" : "{month}",
+  "month": "{month}",
   "@month": {
     "description": "Formatted month name",
-      "placeholders": {
+    "placeholders": {
       "month": {
         "type": "String"
       }
     }
   },
-  "monthDate" : "{month} {date}",
+  "monthDate": "{month} {date}",
   "@monthDate": {
     "description": "Formatted month and date name",
     "placeholders": {
@@ -24,28 +24,62 @@
       }
     }
   },
-  "noPlan" : "There is no plan ahead",
-  "@noPlan" : {
+  "noPlan": "There is no plan ahead",
+  "@noPlan": {
     "description": "When there is no to-do list"
   },
-   "enterTodo" : "Please enter your to-do!",
-   "@enterTodo" : {
+  "enterTodo": "Please enter your to-do!",
+  "@enterTodo": {
     "description": "Please input to-do"
   },
-  "addToday" : "add today",
-   "@addToday" : {
+  "addToday": "add today",
+  "@addToday": {
     "description": "add Today to-do list"
   },
-  "addMonth" : "add this month",
-   "@addMonth" : {
+  "addMonth": "add this month",
+  "@addMonth": {
     "description": "add this month to-do list"
   },
-  "dailyGoals" : "Daily Goals🍓",
-   "@dailyGoals" : {
+  "dailyGoals": "Daily Goals🍓",
+  "@dailyGoals": {
     "description": "daily to-do list"
   },
-  "monthlyGoals" : "Monthly Goals🫐",
-   "@monthlyGoals" : {
+  "monthlyGoals": "Monthly Goals🫐",
+  "@monthlyGoals": {
     "description": "monthly to-do list"
+  },
+  "today": "Today",
+  "planner": "Planner",
+  "intentions": "Intentions",
+  "tasks": "To-dos",
+  "goals": "Monthly goals",
+  "addTask": "Add a to-do",
+  "addGoal": "Add a goal",
+  "addIntent": "Add an intention",
+  "edit": "Edit",
+  "move": "Move to another day",
+  "remove": "Delete",
+  "weekly": "Week view",
+  "monthly": "Month view",
+  "fresh": "A fresh little day.",
+  "win": "One little win!",
+  "grow": "Look at your berries grow!",
+  "done": "You did it!",
+  "progress": "{n} of {total} complete",
+  "failed": "Couldn’t load your plans.",
+  "unsaved": "Changes haven’t been saved.",
+  "retry": "Retry",
+  "previous": "Previous",
+  "following": "Next",
+  "reorder": "Reorder",
+  "@progress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }

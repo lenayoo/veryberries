@@ -1,18 +1,18 @@
 {
-  "appTitle" : "Very berries",
-  "@appTitle" : {
+  "appTitle": "Very berries",
+  "@appTitle": {
     "description": "アプリ名"
   },
-  "month" : "{month}",
+  "month": "{month}",
   "@month": {
     "description": "月名 (例: 9月)",
-      "placeholders": {
+    "placeholders": {
       "month": {
         "type": "String"
       }
     }
   },
-  "monthDate" : "{month} {date}",
+  "monthDate": "{month} {date}",
   "@monthDate": {
     "description": "Formatted month and date name",
     "placeholders": {
@@ -24,28 +24,62 @@
       }
     }
   },
-   "noPlan" : "予定がないです。",
-   "@noPlan" : {
+  "noPlan": "予定がないです。",
+  "@noPlan": {
     "description": "When there is no to-do list"
   },
-   "enterTodo" : "やることを入力してください!",
-   "@enterTodo" : {
+  "enterTodo": "やることを入力してください!",
+  "@enterTodo": {
     "description": "Please input to-do"
   },
-  "addToday" : "今日に追加",
-   "@addToday" : {
+  "addToday": "今日に追加",
+  "@addToday": {
     "description": "add Today to-do list"
   },
-  "addMonth" : "今月に追加",
-   "@addMonth" : {
+  "addMonth": "今月に追加",
+  "@addMonth": {
     "description": "add this month to-do list"
   },
-  "dailyGoals" : "今日の目標🍓",
-   "@dailyGoals" : {
+  "dailyGoals": "今日の目標🍓",
+  "@dailyGoals": {
     "description": "daily to-do list"
   },
-  "monthlyGoals" : "今月の目標🫐",
-   "@monthlyGoals" : {
+  "monthlyGoals": "今月の目標🫐",
+  "@monthlyGoals": {
     "description": "monthly to-do list"
+  },
+  "today": "今日",
+  "planner": "プランナー",
+  "intentions": "心がけ",
+  "tasks": "やること",
+  "goals": "月の目標",
+  "addTask": "やることを追加",
+  "addGoal": "目標を追加",
+  "addIntent": "心がけを追加",
+  "edit": "編集",
+  "move": "別の日に移動",
+  "remove": "削除",
+  "weekly": "週表示",
+  "monthly": "月表示",
+  "fresh": "新しい一日のはじまり。",
+  "win": "小さな達成！",
+  "grow": "ぶどうが少しずつ育っていくね。",
+  "done": "できたね！",
+  "progress": "{total}件中{n}件完了",
+  "failed": "予定を読み込めませんでした。",
+  "unsaved": "変更を保存できませんでした。",
+  "retry": "再試行",
+  "previous": "前へ",
+  "following": "次へ",
+  "reorder": "並べ替え",
+  "@progress": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
   }
 }
